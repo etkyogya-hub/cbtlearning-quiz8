@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CBTLearning LEVEL 6</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+html,body{margin:0;padding:0;background:#000;color:#fff;font-family:system-ui;height:100%;overflow:hidden}
+#app{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+.card{
+  width:360px;height:640px;border-radius:22px;padding:16px;
+  background:linear-gradient(180deg,#111,#000);
+  box-shadow:0 0 60px rgba(0,0,0,.9);
+  display:flex;flex-direction:column;justify-content:space-between;
+  animation:zoom .3s ease;
+}
+@keyframes zoom{from{transform:scale(.9)}to{transform:scale(1)}}
+.hook{font-size:26px;font-weight:800;text-align:center}
+.question{font-size:22px;text-align:center}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:1px solid #444;border-radius:10px;padding:10px;text-align:center}
+.barwrap{height:6px;background:#222;border-radius:6px;overflow:hidden}
+.bar{height:100%;background:#0f0;width:100%;transition:width 1s linear}
+.reveal{font-size:22px;font-weight:800;color:#0f0;text-align:center}
+.subtitle{text-align:center;font-size:14px;opacity:.8}
+.fake-ui{
+  position:absolute;right:8px;top:50%;
+  display:flex;flex-direction:column;gap:18px;
+  opacity:.7;font-size:14px
+}
+.fake-ui div{text-align:center}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="card" id="card">
+    <div class="hook" id="hook"></div>
+    <div class="barwrap"><div class="bar" id="bar"></div></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="reveal" id="reveal" style="display:none"></div>
+    <div class="subtitle" id="subtitle"></div>
+  </div>
+</div>
+
+<div class="fake-ui">
+  <div>❤️ 12.3K</div>
+  <div>💬 421</div>
+  <div>🔁 2.1K</div>
+</div>
+
+<script>
+// ===== LEVEL 6 ENGINE =====
+
+const HOOKS=[
+ "Only 1% solve this",
+ "Your brain will lie",
+ "Most fail this",
+ "Don’t blink",
+ "Looks easy… isn’t"
+];
+const SUBS=["Think…","Don’t rush","Wait…","Almost…"];
+const CTAS=["Comment answer","Replay","Follow"];
+
+const TRAPS=[
+ {q:"7 + 7 × 0 = ?",o:["0","7","14","49"],a:"7"},
+ {q:"2³ + 3² = ?",o:["17","13","14","19"],a:"17"},
+ {q:"Heavier: steel or feathers?",o:["Steel","Feathers","Same","Unknown"],a:"Same"},
+ {q:"2,4,8,16, ?",o:["18","24","32","30"],a:"32"},
+ {q:"Bat+ball=$1.10. Ball?",o:["$0.10","$0.05","$0.01","$0.50"],a:"$0.05"},
+ {q:"△ ◇ △ ◇ ?",o:["△","◇","○","□"],a:"△"},
+ {q:"9 ÷ 3 + 2 = ?",o:["5","3","6","9"],a:"5"},
+ {q:"Prime: 4,6,9,7",o:["4","6","9","7"],a:"7"}
+];
+
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+
+let ladder = shuffle([...TRAPS]).slice(0,3);
+let step=0,time=4,timer;
+
+function render(){
+  const q=ladder[step];
+  hook.innerText=pick(HOOKS);
+  question.innerText=q.q;
+  subtitle.innerText=pick(SUBS);
+
+  options.innerHTML="";
+  shuffle([...q.o]).forEach(v=>{
+    const d=document.createElement("div");
+    d.className="opt"; d.innerText=v;
+    options.appendChild(d);
+  });
+
+  reveal.style.display="none";
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timer);
+  time=4;
+  bar.style.width="100%";
+  timer=setInterval(()=>{
+    time--;
+    bar.style.width=(time/4*100)+"%";
+    subtitle.innerText=pick(SUBS);
+    if(time<=0){clearInterval(timer);showAnswer();}
+  },1000);
+}
+
+function showAnswer(){
+  reveal.style.display="block";
+  reveal.innerText="ANSWER: "+ladder[step].a;
+  subtitle.innerText=pick(CTAS);
+  setTimeout(next,1400);
+}
+
+function next(){
+  step++;
+  if(step>=ladder.length){
+    ladder=shuffle([...TRAPS]).slice(0,3);
+    step=0;
+  }
+  render();
+}
+
+render();
+
+// ===== AUTO CAPTION LOG =====
+console.clear();
+console.log("TITLE:",pick(HOOKS));
+console.log("CAPTION:",pick(CTAS));
+console.log("HASHTAGS: #cbt #logictest #brain #fyp #quiz");
+
+</script>
+
+</body>
+</html>
